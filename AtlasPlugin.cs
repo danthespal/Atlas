@@ -1,4 +1,4 @@
-namespace OriathHub.Plugins.Atlas
+﻿namespace OriathHub.Plugins.Atlas
 {
     using System;
     using System.Collections.Generic;
@@ -32,7 +32,11 @@ namespace OriathHub.Plugins.Atlas
         public override string Author => "OriathHub";
 
         /// <inheritdoc />
-        public override string Version => "1.0.0";
+#if DEBUG
+        public override string Version => "0.0.0-dev";
+#else
+        public override string Version => PluginVersion.Value;
+#endif
 
         private AtlasSettings settings = new();
         private readonly Dictionary<byte, BiomeInfo> biomes = new();
@@ -457,25 +461,25 @@ namespace OriathHub.Plugins.Atlas
                         var id = kv.Key;
                         var info = kv.Value;
 
-                        if (!this.settings.BiomeOverrides.TryGetValue(id, out var ov))
-                        {
-                            ov = new ContentOverride();
-                            this.settings.BiomeOverrides[id] = ov;
-                        }
+                        // Read through a possibly-absent override; only materialise one when the user
+                        // actually changes something. Creating it up front wrote an all-null override
+                        // for every biome into settings.txt just for opening this panel, which is
+                        // indistinguishable from having no override at all.
+                        this.settings.BiomeOverrides.TryGetValue(id, out var ov);
 
-                        bool show = ov.Show ?? info.Show;
+                        bool show = ov?.Show ?? info.Show;
                         if (ImGui.Checkbox($"##bshow{id}", ref show))
                         {
-                            ov.Show = show;
+                            this.EnsureBiomeOverride(id).Show = show;
                             this.ApplyBiomeOverrides();
                         }
 
                         ImGui.SameLine();
-                        var border = ov.BorderColor ?? info.BdColor;
+                        var border = ov?.BorderColor ?? info.BdColor;
                         ColorSwatch($"##bcol{id}", ref border);
-                        if (!ColorsEqual(border, ov.BorderColor ?? info.BdColor))
+                        if (!ColorsEqual(border, ov?.BorderColor ?? info.BdColor))
                         {
-                            ov.BorderColor = border;
+                            this.EnsureBiomeOverride(id).BorderColor = border;
                             this.ApplyBiomeOverrides();
                         }
 
@@ -1186,6 +1190,20 @@ namespace OriathHub.Plugins.Atlas
             ["Island"] = [0.10f, 0.72f, 0.65f, 0.9f],
             ["Oriath"] = [0.95f, 0.90f, 0.70f, 0.9f],
         };
+
+        /// <summary>Gets the user's override for a biome, creating an empty one only on first write.</summary>
+        /// <param name="id">biome row id.</param>
+        /// <returns>the stored override.</returns>
+        private ContentOverride EnsureBiomeOverride(byte id)
+        {
+            if (!this.settings.BiomeOverrides.TryGetValue(id, out var ov))
+            {
+                ov = new ContentOverride();
+                this.settings.BiomeOverrides[id] = ov;
+            }
+
+            return ov;
+        }
 
         private void ApplyBiomeOverrides()
         {
