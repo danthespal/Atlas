@@ -107,7 +107,7 @@
             if (this.settings.ShowBiomeBorder)
             {
                 ImGui.SameLine();
-                ImGui.SetNextItemWidth(150);
+                ImGui.SetNextItemWidth(ImGuiHelper.Scaled(150f));
                 ImGui.SliderFloat("Thickness##bth", ref this.settings.BiomeBorderThickness, 1f, 6f);
             }
 
@@ -115,7 +115,7 @@
             if (this.settings.ShowConnections)
             {
                 ImGui.SameLine();
-                ImGui.SetNextItemWidth(150);
+                ImGui.SetNextItemWidth(ImGuiHelper.Scaled(150f));
                 ImGui.SliderFloat("Thickness##cth", ref this.settings.ConnectionThickness, 1f, 6f);
                 ColorSwatch("##ccol", ref this.settings.ConnectionColor);
                 ImGui.SameLine();
@@ -128,7 +128,7 @@
 
         private void DrawMapGroupsControls()
         {
-            ImGui.SetNextItemWidth(200);
+            ImGui.SetNextItemWidth(ImGuiHelper.Scaled(200f));
             ImGui.InputTextWithHint("##gname", "group name", ref this.settings.GroupNameInput, 256);
             ImGui.SameLine();
             if (ImGui.Button("Add Group") && !string.IsNullOrWhiteSpace(this.settings.GroupNameInput))
@@ -185,7 +185,7 @@
                     ImGui.Checkbox($"##men{entry.Id}", ref entry.Enabled);
                     ImGui.SameLine();
 
-                    ImGui.SetNextItemWidth(220);
+                    ImGui.SetNextItemWidth(ImGuiHelper.Scaled(220f));
                     if (ImGui.InputTextWithHint($"##m{entry.Id}", "map name", ref name, 256))
                         entry.Name = name;
                     ImGui.SameLine();
@@ -203,7 +203,7 @@
                 if (this.contentNames.Count > 0)
                 {
                     ImGui.SameLine();
-                    ImGui.SetNextItemWidth(160);
+                    ImGui.SetNextItemWidth(ImGuiHelper.Scaled(160f));
                     if (ImGui.BeginCombo($"##addcontent{i}", "+ Content"))
                     {
                         foreach (var name in this.contentNames)
@@ -263,7 +263,7 @@
                 return;
 
             ImGui.SameLine();
-            ImGui.SetNextItemWidth(150);
+            ImGui.SetNextItemWidth(ImGuiHelper.Scaled(150f));
             ImGui.SliderFloat("Thickness##rth", ref this.settings.SearchRouteThickness, 1f, 10f);
             ColorSwatch("##rcol", ref this.settings.SearchRouteColor);
             ImGui.SameLine();
@@ -277,7 +277,7 @@
             ImGui.SameLine();
             ImGui.Text("Destination Colour");
 
-            ImGui.SetNextItemWidth(150);
+            ImGui.SetNextItemWidth(ImGuiHelper.Scaled(150f));
             ImGui.SliderInt("Max Hops##maxhops", ref this.settings.RouteMaxHops, 0, 30);
             if (ImGui.IsItemHovered())
                 ImGui.SetTooltip("Maximum hops allowed from start to target. 0 = unlimited.");
@@ -292,7 +292,7 @@
 
             ImGui.Text("Prefer en route:");
             ImGui.SameLine();
-            ImGui.SetNextItemWidth(220);
+            ImGui.SetNextItemWidth(ImGuiHelper.Scaled(220f));
             ImGui.InputTextWithHint("##prefercontent", "content, comma-separated", ref this.routePreferContentInput, 512);
             ImGui.SameLine();
             if (ImGui.SmallButton("Add##preferadd") && !string.IsNullOrWhiteSpace(this.routePreferContentInput))
@@ -318,7 +318,7 @@
 
             if (this.settings.RoutePreferContent.Count > 0)
             {
-                ImGui.SetNextItemWidth(200);
+                ImGui.SetNextItemWidth(ImGuiHelper.Scaled(200f));
                 ImGui.SliderFloat("Attraction##prefw", ref this.settings.RoutePreferContentCostReduction, 0f, 0.99f, "%.2f");
                 if (ImGui.IsItemHovered())
                     ImGui.SetTooltip("How much cheaper it is to pass through a node with preferred content.\n0 = no effect, 0.99 = nearly free.");
@@ -328,7 +328,7 @@
 
             ImGui.Text("Avoid en route:");
             ImGui.SameLine();
-            ImGui.SetNextItemWidth(220);
+            ImGui.SetNextItemWidth(ImGuiHelper.Scaled(220f));
             ImGui.InputTextWithHint("##avoidcontent", "content, comma-separated", ref this.routeAvoidContentInput, 512);
             ImGui.SameLine();
             if (ImGui.SmallButton("Add##avoidadd") && !string.IsNullOrWhiteSpace(this.routeAvoidContentInput))
@@ -354,7 +354,7 @@
 
             if (this.settings.RouteAvoidContent.Count > 0)
             {
-                ImGui.SetNextItemWidth(200);
+                ImGui.SetNextItemWidth(ImGuiHelper.Scaled(200f));
                 ImGui.SliderFloat("Penalty##avoidw", ref this.settings.RouteAvoidContentCostPenalty, 1f, 20f, "%.1f hops");
                 if (ImGui.IsItemHovered())
                     ImGui.SetTooltip("Extra hop-equivalent cost added for nodes with avoided content.");
@@ -364,7 +364,7 @@
 
             ImGui.Text("Avoid map types:");
             ImGui.SameLine();
-            ImGui.SetNextItemWidth(180);
+            ImGui.SetNextItemWidth(ImGuiHelper.Scaled(180f));
             ImGui.InputTextWithHint("##avoidmapinput", "map name", ref this.routeAvoidMapInput, 256);
             ImGui.SameLine();
             if (ImGui.SmallButton("Add##avoidmapadd") && !string.IsNullOrWhiteSpace(this.routeAvoidMapInput))
@@ -387,7 +387,7 @@
 
             if (this.settings.RouteAvoidMapNames.Count > 0)
             {
-                ImGui.SetNextItemWidth(200);
+                ImGui.SetNextItemWidth(ImGuiHelper.Scaled(200f));
                 ImGui.SliderFloat("Penalty##avoidmapw", ref this.settings.RouteAvoidMapNameCostPenalty, 1f, 20f, "%.1f hops");
                 if (ImGui.IsItemHovered())
                     ImGui.SetTooltip("Extra hop-equivalent cost added for nodes matching avoided map types.");
@@ -443,11 +443,11 @@
 
         private void DrawLayoutControls()
         {
-            ImGui.SetNextItemWidth(300);
+            ImGui.SetNextItemWidth(ImGuiHelper.Scaled(300f));
             var nudge = this.settings.AnchorNudge;
             if (ImGui.SliderFloat2("Label Nudge (px)", ref nudge, -60f, 60f))
                 this.settings.AnchorNudge = nudge;
-            ImGui.SetNextItemWidth(150);
+            ImGui.SetNextItemWidth(ImGuiHelper.Scaled(150f));
             ImGui.SliderFloat("Scale Multiplier", ref this.settings.ScaleMultiplier, 0.5f, 3f);
         }
 
@@ -518,7 +518,7 @@
                 if (this.settings.ShowBiomeBorder)
                 {
                     ImGui.SameLine();
-                    ImGui.SetNextItemWidth(150);
+                    ImGui.SetNextItemWidth(ImGuiHelper.Scaled(150f));
                     ImGui.SliderFloat("Thickness##bth", ref this.settings.BiomeBorderThickness, 1f, 6f);
                 }
             }, "biome border thickness display"),
