@@ -59,9 +59,19 @@
         {
             if (File.Exists(this.SettingsPath))
             {
-                var json = File.ReadAllText(this.SettingsPath);
-                var opts = new JsonSerializerSettings { ObjectCreationHandling = ObjectCreationHandling.Replace };
-                this.settings = JsonConvert.DeserializeObject<AtlasSettings>(json, opts) ?? new AtlasSettings();
+                // A throw here would skip the atlas-node lease below while the host keeps the
+                // plugin enabled, so fall back to defaults instead.
+                try
+                {
+                    var json = File.ReadAllText(this.SettingsPath);
+                    var opts = new JsonSerializerSettings { ObjectCreationHandling = ObjectCreationHandling.Replace };
+                    this.settings = JsonConvert.DeserializeObject<AtlasSettings>(json, opts) ?? new AtlasSettings();
+                }
+                catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
+                {
+                    Log.Error($"Unable to load settings from {this.SettingsPath}: {ex.Message}", this.Name);
+                    this.settings = new AtlasSettings();
+                }
             }
 
             this.settings.Normalize();
