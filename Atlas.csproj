@@ -6,7 +6,7 @@
          plain net10.0 plugin raises CA1416 on every host call. -->
     <TargetFramework>net10.0-windows</TargetFramework>
     <!-- Single source of truth for this plugin\'s version; PluginVersion reads it back at runtime. -->
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <PlatformTarget>x64</PlatformTarget>
     <Nullable>enable</Nullable>
     <NoWarn>1701;1702;1591</NoWarn>
